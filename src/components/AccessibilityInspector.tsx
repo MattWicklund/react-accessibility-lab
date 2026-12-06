@@ -1,0 +1,115 @@
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Divider, Paper, Stack, Typography } from '@mui/material';
+
+import type { AccessibilityFinding } from '../types/accessibility';
+
+interface AccessibilityInspectorProps {
+  findings: AccessibilityFinding[];
+}
+
+const statusDetails = {
+  pass: {
+    label: 'Passed',
+    color: 'success.main',
+    Icon: CheckCircleOutlineIcon,
+  },
+  fail: {
+    label: 'Failed',
+    color: 'error.main',
+    Icon: ErrorOutlineIcon,
+  },
+  info: {
+    label: 'Info',
+    color: 'info.main',
+    Icon: InfoOutlinedIcon,
+  },
+} satisfies Record<AccessibilityFinding['status'], {
+  label: string;
+  color: string;
+  Icon: typeof CheckCircleOutlineIcon;
+}>;
+
+const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
+  return (
+    <Paper variant="outlined" sx={{ mt: 4, p: 3 }}>
+      <Stack spacing={2}>
+        <Stack
+          spacing={0.5}
+          sx={{
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: 'space-between',
+          }}
+        >
+          <Typography component="h3" variant="h6">
+            Live Accessibility Inspector
+          </Typography>
+          <Typography color="text.secondary" variant="body2">
+            {findings.length} {findings.length === 1 ? 'finding' : 'findings'}
+          </Typography>
+        </Stack>
+
+        {findings.length === 0 ? (
+          <Typography color="text.secondary">
+            Waiting for interaction. Open the demonstration dialog to begin.
+          </Typography>
+        ) : (
+          <Stack
+            component="ul"
+            divider={<Divider component="li" role="presentation" flexItem />}
+            role="list"
+            spacing={2}
+            sx={{ listStyle: 'none', m: 0, p: 0 }}
+          >
+            {findings.map((finding) => {
+              const { Icon, color, label } = statusDetails[finding.status];
+
+              return (
+                <Stack
+                  key={finding.id}
+                  component="li"
+                  direction="row"
+                  spacing={1.5}
+                  sx={{ alignItems: 'flex-start', pt: 1 }}
+                >
+                  <Icon aria-hidden="true" sx={{ color, mt: 0.25 }} />
+                  <Stack spacing={0.5}>
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
+                      spacing={0.5}
+                      sx={{ alignItems: { xs: 'flex-start', sm: 'baseline' } }}
+                    >
+                      <Typography variant="subtitle1">
+                        {finding.title}
+                      </Typography>
+                      <Typography sx={{ color }} variant="body2">
+                        {label}
+                      </Typography>
+                    </Stack>
+                    <Typography variant="body2">
+                      {finding.description}
+                    </Typography>
+                    {finding.impact && (
+                      <Typography color="text.secondary" variant="body2">
+                        User impact: {finding.impact}
+                      </Typography>
+                    )}
+                    {finding.wcagCriteria && (
+                      <Typography color="text.secondary" variant="body2">
+                        WCAG criteria: {finding.wcagCriteria.join(', ')}
+                      </Typography>
+                    )}
+                  </Stack>
+                </Stack>
+              );
+            })}
+          </Stack>
+        )}
+      </Stack>
+    </Paper>
+  );
+};
+
+export default AccessibilityInspector;

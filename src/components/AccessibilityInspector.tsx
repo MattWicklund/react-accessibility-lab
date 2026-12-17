@@ -55,10 +55,11 @@ const AccessibilityInspector = ({
             spacing={1}
             sx={{ alignItems: 'center' }}
           >
-            {findings.length > 0 && onClear && (
+            {onClear && (
               <Button
+                aria-disabled={findings.length === 0}
                 color="inherit"
-                onClick={onClear}
+                onClick={findings.length > 0 ? onClear : undefined}
                 size="small"
                 sx={{ textTransform: 'none', px: 2 }}
               >
@@ -110,14 +111,15 @@ const AccessibilityInspector = ({
                       <Typography component="p" variant="subtitle1">
                         {finding.title}
                       </Typography>
-                    </Stack>
-                    <Typography color="text.secondary" variant="body2">
-                      Element: {finding.selector}
-                    </Typography>
                       <Typography sx={{ color }} variant="body2">
                         {label}
                       </Typography>
                     </Stack>
+                    {finding.selector && (
+                      <Typography color="text.secondary" variant="body2">
+                        Element: {finding.selector}
+                      </Typography>
+                    )}
                     <Typography variant="body2">
                       {finding.description}
                     </Typography>
@@ -132,6 +134,7 @@ const AccessibilityInspector = ({
                       </Typography>
                     )}
                   </Stack>
+                </Stack>
               );
             })}
           </Stack>

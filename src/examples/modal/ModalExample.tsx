@@ -12,6 +12,7 @@ import AccessibilityInspector from "../../components/AccessibilityInspector";
 import AccessibleModal from "./AccessibleModal";
 import InaccessibleModal from "./InaccessibleModal";
 import type { AccessibilityFinding } from "../../types/accessibility";
+import { upsertFinding } from "../../utils/upsertFinding";
 
 const steps = [
   'Experience',
@@ -65,16 +66,43 @@ const ModalExample = () => {
             };
 
             if (isAccessibleModalOpen) {
-                setVerificationFindings([finding]);
-            } else {
-                setAuditFindings([finding]);
-            }
+								setVerificationFindings((previous) =>
+										upsertFinding(previous, finding)
+								);
+						} else {
+								setAuditFindings((previous) =>
+										upsertFinding(previous, finding)
+								);
+						}
         });
 
         return () => {
             window.clearTimeout(timeoutId);
         };
     }, [isAccessibleModalOpen, isModalOpen]);
+
+		useEffect(() => {
+    if (!isModalOpen) {
+        return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Tab') {
+            return;
+        }
+
+        console.log(
+            event.shiftKey ? 'Shift + Tab' : 'Tab',
+            document.activeElement
+        );
+    };
+
+    document.addEventListener('keydown', handleKeyDown, true);
+
+    return () => {
+        document.removeEventListener('keydown', handleKeyDown, true);
+    };
+		}, [isModalOpen]);
 
     const handleBack = () => {
         setActiveStep((step) => Math.max(0, step - 1));

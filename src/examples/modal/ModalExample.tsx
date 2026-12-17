@@ -141,6 +141,16 @@ const ModalExample = () => {
     return finding?.status === 'pass' ? 'Passed' : finding?.status === 'fail' ? 'Failed' : 'Not tested';
   };
 
+  const handleClearFindings = () => {
+    if (activeStep === 3) {
+      setVerificationFindings([]);
+    } else {
+      setAuditFindings([]);
+    }
+
+    setLastFinding(undefined);
+  };
+
   return (
     <Box component="section" id="modal-case-study" aria-labelledby="modal-case-title" sx={{ scrollMarginTop: 24 }}>
       <Stack spacing={1}>
@@ -246,7 +256,16 @@ const ModalExample = () => {
         </Stack>
       </Paper>
 
-      {!openDemo && <AccessibilityInspector findings={activeStep === 3 ? verificationFindings : auditFindings} />}
+      {!openDemo && 
+        <AccessibilityInspector
+          findings={
+            activeStep === 3
+            ? verificationFindings
+            : auditFindings
+          }
+          onClear={handleClearFindings}
+        />
+      }
       <AccessibleModal open={openDemo === 'fixed'} onClose={closeDemo} dialogRef={accessibleDialogRef} finding={lastFinding} />
       <InaccessibleModal open={openDemo === 'broken'} onClose={closeDemo} dialogRef={inaccessibleDialogRef} finding={lastFinding} />
     </Box>

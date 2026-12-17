@@ -1,12 +1,13 @@
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import { Divider, Paper, Stack, Typography } from '@mui/material';
+import { Button, Divider, Paper, Stack, Typography } from '@mui/material';
 
 import type { AccessibilityFinding } from '../types/accessibility';
 
 interface AccessibilityInspectorProps {
   findings: AccessibilityFinding[];
+  onClear?: () => void;
 }
 
 const statusDetails = {
@@ -31,7 +32,10 @@ const statusDetails = {
   Icon: typeof CheckCircleOutlineIcon;
 }>;
 
-const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
+const AccessibilityInspector = ({
+  findings,
+  onClear
+}: AccessibilityInspectorProps) => {
   return (
     <Paper variant="outlined" sx={{ mt: 4, p: 3 }}>
       <Stack spacing={2}>
@@ -46,9 +50,30 @@ const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
           <Typography component="h3" variant="h6">
             Live Accessibility Inspector
           </Typography>
-          <Typography color="text.secondary" variant="body2">
-            {findings.length} {findings.length === 1 ? 'finding' : 'findings'}
-          </Typography>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: 'center' }}
+          >
+            {findings.length > 0 && onClear && (
+              <Button
+                color="inherit"
+                onClick={onClear}
+                size="small"
+                sx={{ textTransform: 'none', px: 2 }}
+              >
+                Clear Findings
+              </Button>
+            )}
+            <Typography
+              color="text.secondary"
+              variant="body2"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {findings.length} {findings.length === 1 ? 'finding' : 'findings'}
+            </Typography>
+          </Stack>
         </Stack>
 
         {findings.length === 0 ? (
@@ -63,6 +88,7 @@ const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
             spacing={2}
             sx={{ listStyle: 'none', m: 0, p: 0 }}
           >
+
             {findings.map((finding) => {
               const { Icon, color, label } = statusDetails[finding.status];
 
@@ -84,6 +110,10 @@ const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
                       <Typography component="p" variant="subtitle1">
                         {finding.title}
                       </Typography>
+                    </Stack>
+                    <Typography color="text.secondary" variant="body2">
+                      Element: {finding.selector}
+                    </Typography>
                       <Typography sx={{ color }} variant="body2">
                         {label}
                       </Typography>
@@ -102,7 +132,6 @@ const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
                       </Typography>
                     )}
                   </Stack>
-                </Stack>
               );
             })}
           </Stack>

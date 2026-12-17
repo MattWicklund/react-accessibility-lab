@@ -81,7 +81,7 @@ const AccessibilityInspector = ({ findings }: AccessibilityInspectorProps) => {
                       spacing={0.5}
                       sx={{ alignItems: { xs: 'flex-start', sm: 'baseline' } }}
                     >
-                      <Typography variant="subtitle1">
+                      <Typography component="p" variant="subtitle1">
                         {finding.title}
                       </Typography>
                       <Typography sx={{ color }} variant="body2">

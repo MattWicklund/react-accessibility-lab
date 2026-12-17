@@ -1,13 +1,17 @@
 import type { Ref } from 'react';
 import { Box, Button, Typography } from '@mui/material';
 
+import type { AccessibilityFinding } from '../../types/accessibility';
+import ModalFeedback from './ModalFeedback';
+
 interface InaccessibleModalProps {
   open: boolean;
   onClose: () => void;
   dialogRef: Ref<HTMLDivElement>;
+  finding?: AccessibilityFinding;
 }
 
-const InaccessibleModal = ({ open, onClose, dialogRef }: InaccessibleModalProps) => {
+const InaccessibleModal = ({ open, onClose, dialogRef, finding }: InaccessibleModalProps) => {
   if (!open) {
     return null;
   }
@@ -21,7 +25,7 @@ const InaccessibleModal = ({ open, onClose, dialogRef }: InaccessibleModalProps)
         inset: 0,
         justifyContent: 'center',
         position: 'fixed',
-        zIndex: 1300,
+        zIndex: (theme) => theme.zIndex.modal,
       }}
     >
       <Box
@@ -31,20 +35,24 @@ const InaccessibleModal = ({ open, onClose, dialogRef }: InaccessibleModalProps)
           borderRadius: 1,
           boxShadow: 24,
           maxWidth: 480,
+          maxHeight: 'calc(100dvh - 32px)',
+          overflowY: 'auto',
           mx: 2,
           p: 3,
           width: '100%',
         }}
       >
-        <Typography component="h2" variant="h5" gutterBottom>
+        <Typography component="h3" variant="h5" gutterBottom>
           Inaccessible Modal
         </Typography>
         <Typography color="text.secondary">
-          This overlay has no dialog semantics or focus management. The keyboard
-          focus stays on the page behind it, and Escape does not close it.
+          Try Tab, Shift + Tab and Escape. This overlay deliberately omits
+          dialog semantics and focus management. Use either button below to exit.
         </Typography>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
-          <Button onClick={onClose}>Close</Button>
+        <ModalFeedback finding={finding} />
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 3 }}>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="contained" onClick={onClose}>Close</Button>
         </Box>
       </Box>
     </Box>

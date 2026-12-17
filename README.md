@@ -1,75 +1,26 @@
-# React + TypeScript + Vite
+# React Accessibility Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interactive demonstrations of common frontend accessibility barriers and engineering remediation, built by Matthew Wicklund with React, TypeScript, Vite and Material UI.
 
-Currently, two official plugins are available:
+## Case studies
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dialog accessibility:** experience an intentionally broken overlay, audit observed focus and keyboard behavior, review the remediation, and verify a MUI Dialog. Results are collected from actual DOM state and keyboard interactions; untested checks remain untested.
+- **Heading hierarchy:** compare identical visual styling with different underlying semantic heading elements, then inspect the DOM outline.
 
-## React Compiler
+These focused demonstrations are not a full accessibility audit or a claim of WCAG conformance.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Manual checks before releasing: test Tab and Shift + Tab through multiple dialog cycles, Escape and both dismissal buttons, focus restoration, VoiceOver or another screen reader, mobile layout, and keyboard navigation throughout the page.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Contact
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+[Matthew Wicklund — software engineering and accessibility consulting](https://matthewwicklund.com)

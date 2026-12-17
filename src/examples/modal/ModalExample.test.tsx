@@ -22,15 +22,15 @@ describe('ModalExample', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
-  it('shows placeholders on steps 1 and 2', async () => {
+  it('shows audit and remediation guidance', async () => {
     const user = userEvent.setup();
     renderModalExample();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText('Placeholder content for the audit step.')).toBeInTheDocument();
+    expect(screen.getByText(/Review what happened during your interaction/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText('Placeholder content for the remediation step.')).toBeInTheDocument();
+    expect(screen.getByText(/Replace the custom overlay with MUI Dialog/)).toBeInTheDocument();
   });
 
   it('preserves the audit finding separately from the verification finding', async () => {
@@ -44,7 +44,7 @@ describe('ModalExample', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
 
     await waitFor(() => {
-      expect(screen.getByText('Focus remained outside the dialog')).toBeInTheDocument();
+      expect(screen.getByText(/Focus remained outside the dialog/)).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: 'Close' }));
@@ -59,7 +59,7 @@ describe('ModalExample', () => {
     await user.click(screen.getByRole('button', { name: 'Open demo dialog' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Focus moved inside the dialog')).toBeInTheDocument();
+      expect(screen.getByText(/Focus moved inside the dialog/)).toBeInTheDocument();
     });
 
     const dialog = screen.getByRole('dialog', { name: 'Accessible Modal' });
@@ -73,7 +73,46 @@ describe('ModalExample', () => {
       await user.click(screen.getByRole('button', { name: 'Back' }));
     }
 
-    expect(screen.getByText('Focus remained outside the dialog')).toBeInTheDocument();
+    expect(screen.getByText(/Focus remained outside the dialog/)).toBeInTheDocument();
+  });
+
+  it('observes keyboard escape from the broken dialog and failed Escape dismissal', async () => {
+    const user = userEvent.setup();
+    renderModalExample();
+
+    await user.click(screen.getByRole('button', { name: 'Open demo dialog' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Focus remained outside'));
+    await user.tab({ shift: true });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Shift + Tab: focus escaped the dialog'));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Escape did not dismiss'));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(await screen.findByText('Escape did not dismiss the dialog')).toBeInTheDocument();
+    expect(await screen.findByText('Focus did not return to the trigger')).toBeInTheDocument();
+  });
+
+  it('observes keyboard containment, Escape dismissal, and focus restoration in the fixed dialog', async () => {
+    const user = userEvent.setup();
+    renderModalExample();
+
+    for (let step = 0; step < 3; step += 1) {
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+    }
+
+    const trigger = screen.getByRole('button', { name: 'Open demo dialog' });
+    await user.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: 'Accessible Modal' });
+    expect(dialog).toHaveAccessibleDescription(/Try Tab/);
+
+    await user.tab();
+    await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent('Tab: focus stayed inside'));
+    await user.tab({ shift: true });
+    await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent('Shift + Tab: focus stayed inside'));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+    expect(await screen.findByText('Escape dismissed the dialog')).toBeInTheDocument();
+    expect(await screen.findByText('Focus returned to the trigger')).toBeInTheDocument();
   });
 
   it('does not navigate beyond the final step', async () => {

@@ -9,9 +9,16 @@ interface InaccessibleModalProps {
   onClose: () => void;
   dialogRef: Ref<HTMLDivElement>;
   finding?: AccessibilityFinding;
+  priorFailure: boolean;
 }
 
-const InaccessibleModal = ({ open, onClose, dialogRef, finding }: InaccessibleModalProps) => {
+const InaccessibleModal = ({
+  open,
+  onClose,
+  dialogRef,
+  finding,
+  priorFailure,
+}: InaccessibleModalProps) => {
   if (!open) {
     return null;
   }
@@ -46,10 +53,13 @@ const InaccessibleModal = ({ open, onClose, dialogRef, finding }: InaccessibleMo
           Inaccessible Modal
         </Typography>
         <Typography color="text.secondary">
-          Try Tab, Shift + Tab and Escape. This overlay deliberately omits dialog semantics and
-          focus management. Use either button below to exit.
+          Try Tab until focus reaches Close, then Tab again. From Cancel, try Shift + Tab. Press
+          Escape, then use either button below to exit.
         </Typography>
-        <ModalFeedback finding={finding} />
+        <Typography component="p" variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+          Report settings: Network performance · Last 30 days
+        </Typography>
+        <ModalFeedback finding={finding} priorFailure={priorFailure} />
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 3 }}>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="contained" onClick={onClose}>

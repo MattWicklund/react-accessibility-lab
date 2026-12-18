@@ -8,6 +8,8 @@ import type { AccessibilityFinding } from '../types/accessibility';
 interface AccessibilityInspectorProps {
   findings: AccessibilityFinding[];
   onClear?: () => void;
+  totalChecks?: number;
+  phase?: 'audit' | 'verification';
 }
 
 const statusDetails = {
@@ -35,7 +37,14 @@ const statusDetails = {
   }
 >;
 
-const AccessibilityInspector = ({ findings, onClear }: AccessibilityInspectorProps) => {
+const AccessibilityInspector = ({
+  findings,
+  onClear,
+  totalChecks,
+  phase,
+}: AccessibilityInspectorProps) => {
+  const passed = findings.filter((finding) => finding.status === 'pass').length;
+  const failed = findings.filter((finding) => finding.status === 'fail').length;
   const isClearDisabled = findings.length === 0;
 
   return (
@@ -83,6 +92,22 @@ const AccessibilityInspector = ({ findings, onClear }: AccessibilityInspectorPro
           </Stack>
         </Stack>
 
+        {totalChecks !== undefined && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {phase === 'verification' ? 'Verification summary' : 'Audit summary'}
+            </Typography>
+            <Typography variant="body2" color="error.main">
+              {failed} failed
+            </Typography>
+            <Typography variant="body2" color="success.main">
+              {passed} passed
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {Math.max(0, totalChecks - passed - failed)} not tested
+            </Typography>
+          </Box>
+        )}
         {findings.length === 0 ? (
           <Typography color="text.secondary">
             Waiting for interaction. Open the demonstration dialog to begin.
@@ -120,63 +145,58 @@ const AccessibilityInspector = ({ findings, onClear }: AccessibilityInspectorPro
                         {label}
                       </Typography>
                     </Stack>
-                    {finding.selector && (
-                      <Typography color="text.secondary" variant="body2">
-                        Element: {finding.selector}
-                      </Typography>
-                    )}
-                    <Typography variant="body2">
-                      <strong>Observed behavior:</strong> {finding.description}
-                    </Typography>
-                    {finding.expectedBehavior && (
-                      <Typography variant="body2">
-                        <strong>Expected behavior:</strong> {finding.expectedBehavior}
-                      </Typography>
-                    )}
-
                     {finding.impact && (
                       <Typography variant="body2" color="text.secondary">
                         <strong>User impact:</strong> {finding.impact}
                       </Typography>
                     )}
 
-                    {(finding.recommendation ||
-                      finding.verificationProcedure ||
-                      finding.references?.length) && (
-                      <Box component="details" sx={{ mt: 1 }}>
-                        <Box
-                          component="summary"
-                          sx={{
-                            cursor: 'pointer',
-                            color: 'primary.main',
-                            fontSize: '0.875rem',
-                            fontWeight: 600,
-                          }}
-                        >
-                          Remediation and verification
-                        </Box>
-                        <Stack spacing={1.5} sx={{ mt: 1.5 }}>
-                          {finding.status === 'fail' && finding.recommendation && (
-                            <Typography variant="body2">
-                              <strong>Recommended remediation:</strong> {finding.recommendation}
-                            </Typography>
-                          )}
-
-                          {finding.verificationProcedure && (
-                            <Typography variant="body2">
-                              <strong>Verification procedure:</strong>{' '}
-                              {finding.verificationProcedure}
-                            </Typography>
-                          )}
-
-                          {finding.references?.map((reference) => (
-                            <Link key={reference.href} href={reference.href} variant="body2">
-                              {reference.label}
-                            </Link>
-                          ))}
-                        </Stack>
+                    <Box component="details" sx={{ mt: 1 }}>
+                      <Box
+                        component="summary"
+                        sx={{
+                          cursor: 'pointer',
+                          color: 'primary.main',
+                          fontSize: '0.875rem',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Evidence and remediation
                       </Box>
-                    )}
+                      <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+                        {finding.selector && (
+                          <Typography color="text.secondary" variant="body2">
+                            Element: {finding.selector}
+                          </Typography>
+                        )}
+                        <Typography variant="body2">
+                          <strong>Observed behavior:</strong> {finding.description}
+                        </Typography>
+                        {finding.expectedBehavior && (
+                          <Typography variant="body2">
+                            <strong>Expected behavior:</strong> {finding.expectedBehavior}
+                          </Typography>
+                        )}
+
+                        {finding.status === 'fail' && finding.recommendation && (
+                          <Typography variant="body2">
+                            <strong>Recommended remediation:</strong> {finding.recommendation}
+                          </Typography>
+                        )}
+
+                        {finding.verificationProcedure && (
+                          <Typography variant="body2">
+                            <strong>Verification procedure:</strong> {finding.verificationProcedure}
+                          </Typography>
+                        )}
+
+                        {finding.references?.map((reference) => (
+                          <Link key={reference.href} href={reference.href} variant="body2">
+                            {reference.label}
+                          </Link>
+                        ))}
+                      </Stack>
+                    </Box>
                     {finding.wcagCriteria && (
                       <Typography color="text.secondary" variant="body2">
                         WCAG criteria: {finding.wcagCriteria.join(', ')}

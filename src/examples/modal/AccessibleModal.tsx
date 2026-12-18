@@ -1,5 +1,12 @@
 import { useId, type Ref } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from '@mui/material';
+import {
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+} from '@mui/material';
 
 import type { AccessibilityFinding } from '../../types/accessibility';
 import ModalFeedback from './ModalFeedback';
@@ -29,14 +36,16 @@ const AccessibleModal = ({ open, onClose, dialogRef, finding }: AccessibleModalP
       <DialogTitle id={titleId}>Accessible Modal</DialogTitle>
       <DialogContent>
         <DialogContentText id={descriptionId}>
-          Try Tab, Shift + Tab and Escape. Focus should stay within this
-          dialog until it is dismissed.
+          Try Tab, Shift + Tab and Escape. Focus should stay within this dialog until it is
+          dismissed.
         </DialogContentText>
         <ModalFeedback finding={finding} />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
-        <Button variant="contained" onClick={onClose}>Close</Button>
+        <Button variant="contained" onClick={onClose}>
+          Close
+        </Button>
       </DialogActions>
     </Dialog>
   );

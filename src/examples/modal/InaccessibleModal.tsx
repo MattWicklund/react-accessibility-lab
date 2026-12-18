@@ -46,13 +46,15 @@ const InaccessibleModal = ({ open, onClose, dialogRef, finding }: InaccessibleMo
           Inaccessible Modal
         </Typography>
         <Typography color="text.secondary">
-          Try Tab, Shift + Tab and Escape. This overlay deliberately omits
-          dialog semantics and focus management. Use either button below to exit.
+          Try Tab, Shift + Tab and Escape. This overlay deliberately omits dialog semantics and
+          focus management. Use either button below to exit.
         </Typography>
         <ModalFeedback finding={finding} />
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 3 }}>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="contained" onClick={onClose}>Close</Button>
+          <Button variant="contained" onClick={onClose}>
+            Close
+          </Button>
         </Box>
       </Box>
     </Box>

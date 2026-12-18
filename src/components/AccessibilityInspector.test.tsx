@@ -29,8 +29,11 @@ describe('AccessibilityInspector', () => {
       },
     ];
 
-    render(<AccessibilityInspector findings={findings} />);
+    render(<AccessibilityInspector findings={findings} totalChecks={6} phase="audit" />);
 
+    expect(screen.getByText('1 failed')).toBeInTheDocument();
+    expect(screen.getByText('0 passed')).toBeInTheDocument();
+    expect(screen.getByText('5 not tested')).toBeInTheDocument();
     expect(screen.getByText('1 finding')).toBeInTheDocument();
     const list = screen.getByRole('list');
     expect(list).toBeInTheDocument();
@@ -75,7 +78,7 @@ describe('AccessibilityInspector', () => {
 
     expect(finding).toHaveTextContent('User impact: Keyboard users may lose context.');
 
-    const disclosure = within(finding).getByText('Remediation and verification');
+    const disclosure = within(finding).getByText('Evidence and remediation');
 
     await user.click(disclosure);
 

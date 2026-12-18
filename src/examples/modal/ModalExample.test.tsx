@@ -20,17 +20,29 @@ describe('ModalExample', () => {
     expect(screen.getByRole('heading', { name: 'Modal Case Study' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open inaccessible dialog' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', {
+        name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+      }),
+    ).toBeEnabled();
   });
 
   it('shows audit and remediation guidance', async () => {
     const user = userEvent.setup();
     renderModalExample();
 
-    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(
+      screen.getByRole('button', {
+        name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+      }),
+    );
     expect(screen.getByText(/Review what happened during your interaction/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(
+      screen.getByRole('button', {
+        name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+      }),
+    );
     expect(screen.getByText(/Replace the custom overlay with MUI Dialog/)).toBeInTheDocument();
   });
 
@@ -42,7 +54,11 @@ describe('ModalExample', () => {
 
     expect(screen.getByRole('heading', { name: 'Inaccessible Modal' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', {
+        name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+      }),
+    ).toBeDisabled();
 
     await waitFor(() => {
       expect(screen.getByText(/Focus remained outside the dialog/)).toBeInTheDocument();
@@ -51,7 +67,11 @@ describe('ModalExample', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
 
     for (let step = 0; step < 3; step += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(
+        screen.getByRole('button', {
+          name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+        }),
+      );
     }
 
     expect(screen.getByText('0 findings')).toBeInTheDocument();
@@ -103,7 +123,11 @@ describe('ModalExample', () => {
     renderModalExample();
 
     for (let step = 0; step < 3; step += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(
+        screen.getByRole('button', {
+          name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+        }),
+      );
     }
 
     const trigger = screen.getByRole('button', { name: 'Open accessible dialog' });
@@ -115,10 +139,18 @@ describe('ModalExample', () => {
     await waitFor(() =>
       expect(within(dialog).getByRole('status')).toHaveTextContent('Tab: focus stayed inside'),
     );
+    expect(within(dialog).getByRole('status')).toHaveTextContent('boundary not yet tested');
+    await user.tab();
+    await user.tab();
+    await waitFor(() =>
+      expect(within(dialog).getByRole('status')).toHaveTextContent(
+        'Tab: focus stayed inside and wrapped',
+      ),
+    );
     await user.tab({ shift: true });
     await waitFor(() =>
       expect(within(dialog).getByRole('status')).toHaveTextContent(
-        'Shift + Tab: focus stayed inside',
+        'Shift + Tab: focus stayed inside and wrapped',
       ),
     );
     await user.keyboard('{Escape}');
@@ -128,16 +160,48 @@ describe('ModalExample', () => {
     expect(await screen.findByText('Focus returned to the trigger')).toBeInTheDocument();
   });
 
+  it('keeps a failed containment check when a later keystroke returns focus inside', async () => {
+    const user = userEvent.setup();
+    renderModalExample();
+
+    await user.click(screen.getByRole('button', { name: 'Open inaccessible dialog' }));
+    const close = screen.getByRole('button', { name: 'Close' });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    close.focus();
+    await user.tab();
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('Tab: focus escaped the dialog'),
+    );
+
+    cancel.focus();
+    await user.tab();
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('boundary not yet tested');
+      expect(screen.getByRole('status')).toHaveTextContent('Overall result: Failed');
+    });
+
+    await user.click(close);
+    expect(await screen.findByText('Tab: focus escaped the dialog')).toBeInTheDocument();
+  });
+
   it('does not navigate beyond the final step', async () => {
     const user = userEvent.setup();
     renderModalExample();
 
     for (let step = 0; step < 3; step += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(
+        screen.getByRole('button', {
+          name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+        }),
+      );
     }
 
     expect(screen.getByRole('button', { name: 'Open accessible dialog' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(
+      screen.queryByRole('button', {
+        name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it('clears verification findings without removing audit findings', async () => {
@@ -158,7 +222,11 @@ describe('ModalExample', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
 
     for (let step = 0; step < 3; step += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await user.click(
+        screen.getByRole('button', {
+          name: /Review audit findings|See the engineering fixes|Verify the improvements/,
+        }),
+      );
     }
 
     await user.click(

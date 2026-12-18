@@ -42,22 +42,38 @@ export const semanticsFinding = (element: HTMLElement): AccessibilityFinding => 
   };
 };
 
-export const tabFinding = (inside: boolean, backwards: boolean): AccessibilityFinding => {
+export const tabFinding = (
+  inside: boolean,
+  backwards: boolean,
+  atBoundary: boolean,
+  wrapped: boolean,
+): AccessibilityFinding => {
   const key = backwards ? 'Shift + Tab' : 'Tab';
+  const failed = !inside || (atBoundary && !wrapped);
   return {
     ...modalGuidance.tab,
     id: backwards ? 'dialog-shift-tab' : 'dialog-tab',
-    status: inside ? 'pass' : 'fail',
-    title: inside ? `${key}: focus stayed inside` : `${key}: focus escaped the dialog`,
-    description: inside
-      ? 'After this key press, focus was still on an element inside the dialog.'
-      : 'After this key press, focus was outside the dialog.',
-    ...(inside
-      ? {}
-      : {
+    status: failed ? 'fail' : wrapped ? 'pass' : 'info',
+    title: !inside
+      ? `${key}: focus escaped the dialog`
+      : failed
+        ? `${key}: focus did not wrap correctly`
+        : wrapped
+          ? `${key}: focus stayed inside and wrapped`
+          : `${key}: focus stayed inside — boundary not yet tested`,
+    description: !inside
+      ? 'After this key press, focus was outside the dialog.'
+      : failed
+        ? 'Focus was inside, but did not move to the opposite end of the dialog.'
+        : wrapped
+          ? 'At the boundary, focus moved to the opposite end of the dialog.'
+          : 'Focus stayed inside on this key press; containment is not verified until the boundary is tested.',
+    ...(failed
+      ? {
           impact:
-            'A keyboard user can lose their place and interact with content behind the overlay.',
-        }),
+            'Keyboard users may lose their place or be unable to navigate the dialog predictably.',
+        }
+      : {}),
   };
 };
 

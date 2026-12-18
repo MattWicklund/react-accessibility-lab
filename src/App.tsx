@@ -122,7 +122,7 @@ function App() {
               </Box>
               <Button
                 variant="contained"
-                href="https://matthewwicklund.com"
+                href="https://matthewwicklund.com/#accessibility"
                 endIcon={<ArrowOutwardIcon />}
               >
                 View portfolio and get in touch

@@ -27,6 +27,11 @@ import {
 } from './modalFindings';
 
 const steps = ['Experience', 'Audit', 'Remediate', 'Verify'];
+const nextStepLabels = [
+  'Review audit findings',
+  'See the engineering fixes',
+  'Verify the improvements',
+];
 type Demo = 'broken' | 'fixed';
 interface DemoSession {
   demo: Demo;
@@ -74,6 +79,11 @@ const ModalExample = () => {
 
   const recordFinding = useCallback((demo: Demo, finding: AccessibilityFinding) => {
     const setter = demo === 'fixed' ? setVerificationFindings : setAuditFindings;
+    // Intermediate movement is useful live feedback, but is not a verified check.
+    if (finding.status === 'info') {
+      setLastFinding(finding);
+      return;
+    }
     setter((previous) => {
       // A single observed focus escape is meaningful even if a later key press re-enters.
       if (
@@ -123,6 +133,16 @@ const ModalExample = () => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' && event.key !== 'Escape') return;
       const { key, shiftKey } = event;
+      // This example has exactly two enabled controls (Cancel and Close).
+      // Capture the boundary before the browser/MUI moves focus.
+      const controls = Array.from(
+        ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [],
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      const boundary = shiftKey ? first : last;
+      const opposite = shiftKey ? last : first;
+      const atBoundary = Boolean(boundary && document.activeElement === boundary);
       // The capture listener observes input without interfering with native or MUI behavior.
       // Check focus after the key's default action and the dialog's handlers have run.
       schedule(() => {
@@ -132,7 +152,12 @@ const ModalExample = () => {
         } else if (!session.closed && ref.current) {
           recordFinding(
             openDemo,
-            tabFinding(ref.current.contains(document.activeElement), shiftKey),
+            tabFinding(
+              ref.current.contains(document.activeElement),
+              shiftKey,
+              atBoundary,
+              Boolean(atBoundary && opposite && document.activeElement === opposite),
+            ),
           );
         }
       });
@@ -167,6 +192,7 @@ const ModalExample = () => {
   };
 
   const handleClearFindings = () => {
+    sessionRef.current = null;
     if (activeStep === 3) {
       setVerificationFindings([]);
     } else {
@@ -175,6 +201,16 @@ const ModalExample = () => {
 
     setLastFinding(undefined);
   };
+
+  const currentFindings = activeStep === 3 ? verificationFindings : auditFindings;
+  const priorFailure = Boolean(
+    lastFinding &&
+    lastFinding.status !== 'fail' &&
+    currentFindings.some((item) => item.id === lastFinding.id && item.status === 'fail'),
+  );
+  const remainingVerification = checks.filter(
+    ({ id }) => !verificationFindings.some((finding) => finding.id === id),
+  ).length;
 
   return (
     <Box
@@ -218,8 +254,9 @@ const ModalExample = () => {
               or Close button.
             </Alert>
             <Typography>
-              Open the dialog using the keyboard. Notice where focus is. Try Tab and Shift + Tab
-              several times, then press Escape. Close the dialog to see your full audit evidence.
+              Imagine reviewing report settings without a mouse. Open the dialog with Enter, then
+              follow the keyboard instructions inside. Notice whether you can stay in the dialog,
+              dismiss it, and return to the opening button.
             </Typography>
             <Button
               variant="contained"
@@ -233,8 +270,8 @@ const ModalExample = () => {
         {activeStep === 1 && (
           <Stack spacing={2}>
             <Typography>
-              Review what happened during your interaction. Untested behavior is not automatically
-              considered a failure or a pass.
+              Review what happened during your interaction. Each failure shows a real barrier;
+              checks you haven't completed remain untested.
             </Typography>
             {auditFindings.length === 0 && (
               <Alert severity="info">
@@ -278,6 +315,43 @@ const ModalExample = () => {
               <li>Move focus into the dialog; contain focus while it is modal.</li>
               <li>Support Escape dismissal and return focus to the opening control.</li>
             </Box>
+            <Box
+              sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}
+            >
+              {[
+                {
+                  label: 'Before — custom overlay',
+                  snippet: '<Box>\n  {/* dialog content */}\n</Box>',
+                  color: 'error.main',
+                },
+                {
+                  label: 'After — semantic dialog',
+                  snippet:
+                    '<Dialog\n  aria-labelledby={titleId}\n  aria-describedby={descriptionId}\n>\n  {/* dialog content */}\n</Dialog>',
+                  color: 'success.main',
+                },
+              ].map(({ label, snippet, color }) => (
+                <Box
+                  key={label}
+                  sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 2, minWidth: 0 }}
+                >
+                  <Typography variant="body2" sx={{ fontWeight: 600 }} color={color}>
+                    {label}
+                  </Typography>
+                  <Box
+                    component="pre"
+                    sx={{
+                      fontSize: '0.85rem',
+                      whiteSpace: 'pre-wrap',
+                      overflowWrap: 'anywhere',
+                      mb: 0,
+                    }}
+                  >
+                    <code>{snippet}</code>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
             <Typography variant="body2" color="text.secondary">
               MUI can provide much of this behavior, but component configuration and real user
               interactions still need verification. See the{' '}
@@ -292,8 +366,9 @@ const ModalExample = () => {
         {activeStep === 3 && (
           <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
             <Typography>
-              Repeat the same keyboard sequence with the remediated dialog. Try Escape, then reopen
-              and use Close. The table shows observations from your trials, not certification.
+              Repeat the same keyboard sequence with the remediated dialog. Tab from Close to Cancel
+              and Shift + Tab from Cancel to Close to verify both boundaries. Try Escape, then
+              reopen and use Close. These are observations from your trials, not certification.
             </Typography>
             <Button
               variant="contained"
@@ -301,6 +376,25 @@ const ModalExample = () => {
             >
               Open accessible dialog
             </Button>
+            <Typography variant="body2" aria-live="polite" aria-atomic="true">
+              {remainingVerification === 0
+                ? `All ${checks.length} checks observed. Review the results below.`
+                : `${checks.length - remainingVerification} of ${checks.length} verification checks observed.`}
+            </Typography>
+            {remainingVerification === 0 && (
+              <Alert
+                severity={
+                  verificationFindings.every((finding) => finding.status === 'pass')
+                    ? 'success'
+                    : 'warning'
+                }
+                role="note"
+              >
+                {verificationFindings.every((finding) => finding.status === 'pass')
+                  ? 'All six checks passed in your remediated dialog trial.'
+                  : 'Verification completed with one or more failures.'}
+              </Alert>
+            )}
             <Box sx={{ width: '100%', overflowX: 'auto' }}>
               <Box
                 component="table"
@@ -362,19 +456,27 @@ const ModalExample = () => {
           <Button onClick={reset} disabled={Boolean(openDemo)}>
             Reset case study
           </Button>
-          <Button
-            variant="outlined"
-            onClick={() => setActiveStep((step) => Math.min(steps.length - 1, step + 1))}
-            disabled={activeStep === steps.length - 1 || Boolean(openDemo)}
-          >
-            Next
-          </Button>
+          {activeStep < steps.length - 1 ? (
+            <Button
+              variant="contained"
+              onClick={() => setActiveStep((step) => Math.min(steps.length - 1, step + 1))}
+              disabled={Boolean(openDemo)}
+            >
+              {nextStepLabels[activeStep]}
+            </Button>
+          ) : !openDemo && remainingVerification === 0 ? (
+            <Button variant="outlined" href="#heading-case-study">
+              Explore heading hierarchy
+            </Button>
+          ) : null}
         </Stack>
       </Paper>
 
       {!openDemo && (
         <AccessibilityInspector
-          findings={activeStep === 3 ? verificationFindings : auditFindings}
+          findings={currentFindings}
+          totalChecks={checks.length}
+          phase={activeStep === 3 ? 'verification' : 'audit'}
           onClear={handleClearFindings}
         />
       )}
@@ -383,12 +485,14 @@ const ModalExample = () => {
         onClose={closeDemo}
         dialogRef={accessibleDialogRef}
         finding={lastFinding}
+        priorFailure={priorFailure}
       />
       <InaccessibleModal
         open={openDemo === 'broken'}
         onClose={closeDemo}
         dialogRef={inaccessibleDialogRef}
         finding={lastFinding}
+        priorFailure={priorFailure}
       />
     </Box>
   );

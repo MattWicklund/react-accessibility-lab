@@ -3,6 +3,7 @@ import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 
 import ModalExample from './examples/modal/ModalExample';
 import HeadingExample from './examples/headings/HeadingExample';
+import ContrastExample from './examples/contrast/ContrastExample';
 
 function App() {
   return (
@@ -50,6 +51,9 @@ function App() {
               <Link href="#heading-case-study" color="text.secondary">
                 Headings
               </Link>
+              <Link href="#contrast-case-study" color="text.secondary">
+                Contrast
+              </Link>
               <Link href="#consulting" color="primary">
                 Consulting
               </Link>
@@ -95,6 +99,7 @@ function App() {
         <Stack spacing={{ xs: 5, md: 7 }} divider={<Divider flexItem />}>
           <ModalExample />
           <HeadingExample />
+          <ContrastExample />
           <Paper
             component="section"
             id="consulting"

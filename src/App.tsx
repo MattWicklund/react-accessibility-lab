@@ -4,6 +4,7 @@ import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import ModalExample from './examples/modal/ModalExample';
 import HeadingExample from './examples/headings/HeadingExample';
 import ContrastExample from './examples/contrast/ContrastExample';
+import ScannerExample from './examples/scanner/ScannerExample';
 
 function App() {
   return (
@@ -54,6 +55,11 @@ function App() {
               <Link href="#contrast-case-study" color="text.secondary">
                 Contrast
               </Link>
+              {import.meta.env.DEV && (
+                <Link href="#scanner-case-study" color="text.secondary">
+                  Scanner
+                </Link>
+              )}
               <Link href="#consulting" color="primary">
                 Consulting
               </Link>
@@ -100,6 +106,7 @@ function App() {
           <ModalExample />
           <HeadingExample />
           <ContrastExample />
+          {import.meta.env.DEV && <ScannerExample />}
           <Paper
             component="section"
             id="consulting"

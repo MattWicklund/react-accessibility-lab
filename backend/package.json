@@ -1,0 +1,7 @@
+{
+  "name": "accessibility-audit-engine",
+  "private": true,
+  "dependencies": {
+    "axe-core": "4.10.3"
+  }
+}
